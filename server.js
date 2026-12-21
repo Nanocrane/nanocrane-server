@@ -26,8 +26,8 @@ const ACTIE_AAN = (process.env.ACTIE || "aan") !== "uit";
 const ACTIE_DOEL = Number(process.env.ACTIE_DOEL) || 1000;
 const ACTIE_NAAM = process.env.ACTIE_NAAM || "beats-for-benefit-2";
 const SPEL_PRIJS = Number(process.env.SPEL_PRIJS) || 10;      // prijs van één betaling
-const SPELLEN_PER_BETALING = Number.parseInt(process.env.SPELLEN_PER_BETALING, 10) || 3;
-const PULSEN_PER_BETALING = Number.parseInt(process.env.PULSEN_PER_BETALING, 10) || 9; // de machine rekent 9 pulsen = 3 credits
+const SPELLEN_PER_BETALING = Number.parseInt(process.env.SPELLEN_PER_BETALING, 10) || 3; // de machine geeft 3 credits per puls
+const PULSEN_PER_BETALING = Number.parseInt(process.env.PULSEN_PER_BETALING, 10) || 1; // pulsen naar de machine per betaling
 const ACTIE_PER_SPEL = Number(process.env.ACTIE_PER_SPEL) || SPEL_PRIJS;
 const OUD_PER_SPEL = 1.5; // wat een spel opbracht voor het goede doel toen de prijs nog €2 was
 
@@ -871,12 +871,17 @@ app.post("/webhook", express.urlencoded({ extended: true }), async (req, res) =>
 
 
 // ESP32 controleert hier: /munt?key=JOUW_TOKEN
+// Minimale pauze tussen twee pulsen, zodat de machine ze als losse munten ziet en geen alarm geeft
+const MUNT_PAUZE_MS = Number.parseInt(process.env.MUNT_PAUZE_MS, 10) || 1500;
+let laatsteMunt = 0;
+
 app.get("/munt", (req, res) => {
   if (MUNT_TOKEN && req.query.key !== MUNT_TOKEN) {
     return res.status(403).send("NEE");
   }
 
-  if (state.muntenKlaar > 0) {
+  if (state.muntenKlaar > 0 && Date.now() - laatsteMunt >= MUNT_PAUZE_MS) {
+    laatsteMunt = Date.now();
     state.muntenKlaar--;
     bewaarState();
     console.log("Munt doorgegeven aan ESP32, nog wachtend:", state.muntenKlaar);
