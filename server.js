@@ -518,7 +518,7 @@ const FEEST_HTML = `<!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ff2436">
-<title>Dankjewel, grijpen maar! · Poederdoos</title>
+<title>Grijpen maar, schat! · Poederdoos</title>
 <style>
 @font-face{font-family:B;font-weight:500;src:url(/feest/ef4f8d-f5.woff2) format('woff2')}
 @font-face{font-family:B;font-weight:500;font-style:italic;src:url(/feest/ef4f8d-f5i.woff2) format('woff2')}
@@ -527,23 +527,26 @@ const FEEST_HTML = `<!DOCTYPE html>
 html,body{height:100%;overflow:hidden}
 body{font-family:B,Didot,"Bodoni MT","Times New Roman",serif;font-weight:500;background:#ff2436;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
-h1{position:absolute;z-index:2;left:50%;top:max(26px,env(safe-area-inset-top));width:min(274px,72vw);transform:translateX(-50%);display:grid;gap:3px}
+h1{position:absolute;z-index:2;left:50%;top:max(26px,env(safe-area-inset-top));width:min(310px,80vw);transform:translateX(-50%);display:grid;gap:3px}
 .b{position:relative;display:block;background:#080507;color:#ff2436;overflow:hidden;font-weight:500}
 .b span{position:absolute;left:50%;top:50%;white-space:nowrap;line-height:1;text-transform:uppercase;transform:translate(-50%,-50%)}
 .b.q{color:#f234a0}.b.p{background:#f234a0;color:#080507;font-style:italic}
-.kn{position:fixed;z-index:3;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:168px;height:168px;margin-left:-84px;border-radius:50%;background:url(/feest/ef4f8d-luipaard.jpg) center/200px;border:3px solid #080507;box-shadow:0 7px 0 #080507;display:grid;place-items:center;text-decoration:none}
+.kn{position:fixed;z-index:3;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:168px;height:168px;margin-left:-84px;border-radius:50%;background:url(/feest/ef4f8d-luipaard.jpg) center/200px;border:3px solid #080507;box-shadow:0 7px 0 #080507;display:grid;place-items:center;text-decoration:none;opacity:0;visibility:hidden;animation:nood .8s 14s both}
+.kn.toon{animation:in 1.1s ease-out both}
+@keyframes in{from{opacity:0;visibility:visible}to{opacity:1;visibility:visible}}
+@keyframes nood{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}} /* vangnet als de animatie niet start */
 .kn:active{transform:translateY(5px);box-shadow:0 2px 0 #080507}
 .kn:focus-visible{outline:4px solid #fff;outline-offset:4px}
 .kn b{width:132px;height:132px;border-radius:50%;background:#080507;color:#f234a0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.98;font-size:33px}
 .kn small{font-size:19px;margin:3px 0 2px}
 </style></head><body>
 <canvas id="c" aria-hidden="true"></canvas>
-<h1><span class="b" style="height:27px"><span>31-12 Poederdoos</span></span><span class="b" style="height:62px"><span>Dankjewel</span></span><span class="b q" style="height:27px"><span>Grijpen maar, schat</span></span><span class="b p" style="height:36px"><span>Happy New Year</span></span></h1>
+<h1><span class="b q" style="height:31px"><span>Grijpen maar, schat</span></span><span class="b" style="height:70px"><span>Happy</span></span><span class="b" style="height:70px"><span>New Year</span></span></h1>
 <a class="kn" href="/betalen"><b>SPEEL<small>NOG EEN</small>KEER</b></a>
 <script>{
 const c=document.getElementById('c'),x=c.getContext('2d');
 const laad=s=>new Promise(k=>{const i=new Image();i.onload=()=>k(i);i.onerror=()=>k(null);i.src=s});
-const TIK=.125,START=1.5,KNAL=7,PI2=Math.PI*2; // 8 beelden per seconde: het houterige stopmotion-ritme
+const TIK=.125,START=0,KNAL=5,PI2=Math.PI*2; // 8 beelden per seconde: het houterige stopmotion-ritme
 const rnd=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 const zacht=f=>f<=0?0:f>=1?1:f*f*(3-2*f), uit=f=>f<=0?0:f>=1?1:1-Math.pow(1-f,3);
 const S=.2787; // schaal van de tekening: 1500 beeldpunten = 418 punten breed
@@ -554,28 +557,29 @@ const meet=()=>{W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2.5);c
 const vlak=(i,sx,sy,sw,sh,cx,cy,w,h,r)=>{x.save();x.translate(cx,cy);if(r)x.rotate(r);x.drawImage(i,sx,sy,sw,sh,-w/2,-h/2,w,h);x.restore()};
 const pijl=t=>{ // plek en hoek van de vuurpijl op tijd t
   const q=Math.floor(t/TIK)*TIK,n=Math.round(q/TIK),f=Math.max(0,q-START)/(KNAL-START);
-  const los=zacht(Math.min(1,f*2.2)),op=q<START?0:205*(.35*f+.65*f*f),tril=q>START-.7&&q<START+.5||q>KNAL-.6?1:0;
+  const los=zacht(Math.min(1,f*3+.15)),op=q<START?0:205*(.7*f+.3*f*f),tril=q>KNAL-.6?1:0;
   return {x:196+los*15*Math.sin(q*1.55)+(rnd(n)-.5)*(1.6+tril*4),y:545-op+(rnd(n+50)-.5)*1.6,
     r:(.035+los*.085)*Math.sin(q*1.55+.7)+(rnd(n+99)-.5)*(.025+tril*.035),n:[0,1,2,1][(n>>1)%4]}};
 const staart=p=>({x:p.x-Math.sin(p.r)*28,y:p.y+Math.cos(p.r)*28}); // uitlaat
 const pluim=[];
-for(let i=0;i<60;i++){const tb=START+(KNAL-START-.1)*Math.pow(i/60,.8),p=staart(pijl(tb)),a=rnd(i+7)-.5,v=i/60;
-  pluim.push({tb,x:p.x,y:p.y,dx:a*(70+190*v),dy:38+rnd(i+30)*(70+110*v),R:(24+rnd(i+60)*22)*(.8+1.1*v),s:i%6,r:(rnd(i+80)-.5)*.8,duur:1.6+rnd(i)*1.2})}
+for(let i=0;i<130;i++){const tb=START+(KNAL-START-.1)*Math.pow(i/130,.95),p=staart(pijl(tb)),a=rnd(i+7)-.5,v=i/130;
+  pluim.push({tb,x:p.x,y:p.y,dx:a*(150+230*v),dy:40+rnd(i+30)*(80+120*v),R:(30+rnd(i+60)*26)*(.9+1.15*v),s:i%6,r:(rnd(i+80)-.5)*.8,duur:.8+rnd(i)*.7})}
 let wolk=[];
 const vul=()=>{wolk=[];const st=74*Math.max(k,.8),cx=ox+196*k,cy=oy+330*k,mx=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy));let i=0;
   for(let yy=-st*.3;yy<H+st;yy+=st*.8)for(let xx=-st*.3;xx<W+st;xx+=st){i++;const X=xx+(rnd(i)-.5)*st*.6+((yy/st/.8|0)%2)*st*.5,Y=yy+(rnd(i+400)-.5)*st*.5,d=Math.hypot(X-cx,Y-cy)/mx;
-    wolk.push({tb:KNAL+.25+d*2.6+rnd(i+900)*.35,x:X,y:Y,cx,cy,R:st*(.92+rnd(i+200)*.4),s:i%6,r:(rnd(i+300)-.5)*.8,i,d})}
+    wolk.push({tb:KNAL+.25+d*1.6+rnd(i+900)*.3,x:X,y:Y,cx,cy,R:st*(.92+rnd(i+200)*.4),s:i%6,r:(rnd(i+300)-.5)*.8,i,d})}
   wolk.sort((a,b)=>a.y-b.y+(rnd(a.i)-.5)*20)};
 const poef=(o,X,Y,R,n,i)=>{const w=ROOK.width/3,h=ROOK.height/2;R*=1.12;
   vlak(ROOK,(o.s%3)*w,(o.s/3|0)*h,w,h,X+(rnd(n*3+i)-.5)*1.4,Y+(rnd(n*5+i)-.5)*1.4,R*2,R*2*h/w,o.r+(rnd(n+i*7)-.5)*.07)};
 const ster=(cx,cy,R,r,p,rot,kl,rand)=>{x.beginPath();for(let i=0;i<p*2;i++){const a=rot+i*Math.PI/p,q=i%2?r:R*(.8+.35*rnd(i+p));x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.closePath();x.fillStyle=kl;x.fill();if(rand){x.lineWidth=rand;x.strokeStyle='#080507';x.lineJoin='miter';x.stroke()}};
 const spat=(cx,cy,R,kl,n,z)=>{x.fillStyle=kl;for(let i=0;i<n;i++){const a=(i+rnd(i+z)*.35)/n*PI2,q=R*(i%2?1:.68)*(.92+rnd(i+z+9)*.12),C=Math.cos(a),s=Math.sin(a),w=R*.026;
   x.beginPath();x.moveTo(cx+C*R*.25,cy+s*R*.25);x.lineTo(cx+C*q-s*w,cy+s*q+C*w);x.lineTo(cx+C*q+s*w,cy+s*q-C*w);x.fill();x.beginPath();x.arc(cx+C*q,cy+s*q,w*1.8,0,PI2);x.fill()}};
+const film=location.hash==='#film',kn=document.querySelector('.kn'),toon=()=>kn.classList.add('toon');
 let DOOS,VOOR,PIJL,ROOK,MARMER;
 const teken=t=>{
   const n=Math.floor(t/TIK+1e-6),q=n*TIK;x.setTransform(D,0,0,D,0,0);
   const m=Math.max(W/600,H/720);x.drawImage(MARMER,(W-600*m)/2,0,600*m,720*m);
-  const na=q-KNAL,vol=na>4.2;
+  const na=q-KNAL;if(film){kn.style.animation='none';kn.style.visibility='visible';kn.style.opacity=zacht((t-KNAL-1.5)/1.1)}else if(na>=1.5)toon();const vol=na>3.6;
   x.save();x.translate(ox,oy);x.scale(k,k);
   if(!vol){
     const h2=n>>1,schok=na>=0&&na<.6?(rnd(n)-.5)*9:0,jx=(rnd(h2)-.5)*.9+schok,jy=(rnd(h2+20)-.5)*.9+schok*.6;
@@ -602,19 +606,19 @@ const teken=t=>{
   if(na>=0&&na<2.4)for(let i=0;i<16;i++){const a=i/16*PI2+rnd(i)*.4,v=(150+rnd(i+5)*190)*k,d=uit(na/1.5)*v+20,X=cx+Math.cos(a)*d,Y=cy+Math.sin(a)*d+190*k*na*na*.55;
     ster(X,Y,(9+rnd(i+3)*9)*k,(4+rnd(i+3)*4)*k,5,n*.5+i,['#080507','#f234a0','#fff'][i%3],2.2)}
   // als de rook het beeld vult: klein vuurwerk erbovenop
-  if(na>3.4){const u=na-3.4;for(let i=0;i<3;i++){const per=2.6,w=u-i*.85;if(w<0)continue;const ron=Math.floor(w/per),f=(w%per)/per,z=ron*3+i;if(f>.72)continue;
+  if(na>2.9){const u=na-2.9;for(let i=0;i<3;i++){const per=2.6,w=u-i*.85;if(w<0)continue;const ron=Math.floor(w/per),f=(w%per)/per,z=ron*3+i;if(f>.72)continue;
     const X=W*(.16+.68*((i*.5+rnd(z+2)*.3)%1)),Y=H*(.36+.3*rnd(z+40));spat(X,Y,uit(f*2.4+.15)*(46+rnd(z)*34)*k,i%2?'#080507':'#f234a0',22,z)}}
 };
 const letters=()=>document.querySelectorAll('.b').forEach(b=>{const s=b.firstElementChild;if(!s)return;s.style.fontSize=b.clientHeight*1.2+'px';s.style.transform='translate(-50%,-50%) scaleX('+(b.clientWidth-10)/s.offsetWidth+')'});
 const maat=()=>{meet();vul();letters()};
 const stil=matchMedia('(prefers-reduced-motion: reduce)').matches;
 Promise.all([laad('/feest/ef4f8d-doos.webp'),laad('/feest/ef4f8d-voor.webp'),laad('/feest/ef4f8d-pijl.webp'),laad('/feest/ef4f8d-rook.webp'),laad('/feest/ef4f8d-marmer.jpg'),document.fonts?Promise.race([document.fonts.load('700 82px B').then(()=>document.fonts.ready),new Promise(r=>setTimeout(r,2500))]):0]).then(b=>{
-  maat();if(b.slice(0,5).some(i=>!i))return; // plaatje mist: tekst en knop blijven gewoon werken
+  maat();if(b.slice(0,5).some(i=>!i)){toon();return} // plaatje mist: tekst en knop blijven gewoon werken
   [DOOS,VOOR,PIJL,ROOK,MARMER]=b;let vorige=-1,t0=performance.now();
   addEventListener('resize',()=>{maat();vorige=-1});
   window.teken=teken;window.klaar=1;
-  if(location.hash==='#film')return;
-  if(stil){teken(3.5);return}
+  if(film)return;
+  if(stil){toon();teken(3);return}
   const lus=nu=>{const t=(nu-t0)/1000,n=Math.floor(t/TIK);if(n!==vorige){vorige=n;teken(t)}requestAnimationFrame(lus)};requestAnimationFrame(lus)});
 }</script></body></html>
 `;
